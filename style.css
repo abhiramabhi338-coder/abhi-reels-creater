@@ -708,9 +708,16 @@ input, textarea, select {
   align-items: center;
   gap: 0.15rem;
   color: #ffffff;
+  text-decoration: none;
+  pointer-events: auto;
   font-size: 0.68rem;
   font-weight: 600;
   text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+  transition: transform var(--transition-fast);
+}
+
+.reel-side-btn:hover {
+  transform: scale(1.1);
 }
 
 .reel-bottom-info {
@@ -736,6 +743,7 @@ input, textarea, select {
   font-weight: 700;
   color: #ffffff;
   text-decoration: none;
+  pointer-events: auto;
   transition: opacity var(--transition-fast);
 }
 
@@ -752,6 +760,7 @@ input, textarea, select {
   border-radius: var(--radius-full);
   color: #ffffff;
   text-decoration: none;
+  pointer-events: auto;
   transition: all var(--transition-fast);
 }
 
@@ -938,6 +947,47 @@ input, textarea, select {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 2rem;
+}
+
+.featured-reel-showcase {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.reel-embed-card {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  align-items: stretch;
+}
+
+.reel-embed-wrapper {
+  background: #000000;
+  min-height: 540px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-right: 1px solid var(--border-color);
+}
+
+.reel-embed-iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 540px;
+  border: 0;
+  display: block;
+}
+
+.reel-embed-details {
+  padding: 2.25rem;
+  justify-content: center;
+}
+
+.reel-embed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
 }
 
 .project-card {
@@ -1431,7 +1481,7 @@ input, textarea, select {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  max-width: 680px;
+  max-width: 780px;
   width: 100%;
   position: relative;
   overflow: hidden;
@@ -1461,7 +1511,7 @@ input, textarea, select {
 
 .modal-body {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 340px 1fr;
 }
 
 .modal-video-frame {
@@ -1469,9 +1519,17 @@ input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 380px;
+  min-height: 540px;
   position: relative;
   overflow: hidden;
+}
+
+.modal-reel-iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 540px;
+  border: 0;
+  display: block;
 }
 
 .modal-video-animation {
@@ -1725,8 +1783,23 @@ input, textarea, select {
     grid-template-columns: 1fr;
   }
 
-  .modal-video-frame {
-    min-height: 220px;
+  .modal-video-frame,
+  .modal-reel-iframe {
+    min-height: 440px;
+  }
+
+  .reel-embed-card {
+    grid-template-columns: 1fr;
+  }
+
+  .reel-embed-wrapper {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-color);
+    min-height: 480px;
+  }
+
+  .reel-embed-iframe {
+    min-height: 480px;
   }
 
   .badge-experience {

@@ -158,19 +158,22 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 6. Interactive Reel Preview Modal
   // ==========================================================================
+  const DEFAULT_REEL_EMBED = 'https://www.instagram.com/reel/Dgm6sSHSvV7/embed';
+  const DEFAULT_REEL_URL = 'https://www.instagram.com/reel/Dgm6sSHSvV7/?utm_source=ig_web_copy_link&jplx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==';
+
   const reelModal = document.getElementById('reel-modal');
   const modalCloseBtn = document.getElementById('modal-close-btn');
   const modalTitle = document.getElementById('modal-title');
   const modalDesc = document.getElementById('modal-desc');
-  const modalViewsBadge = document.getElementById('modal-views-badge');
-  const modalPlatformBadge = document.getElementById('modal-platform-badge');
+  const modalReelIframe = document.getElementById('modal-reel-iframe');
+  const modalReelLink = document.getElementById('modal-reel-link');
 
   const openModal = (data) => {
     if (!reelModal) return;
-    if (modalTitle) modalTitle.textContent = data.title || 'Reel Showcase';
-    if (modalDesc) modalDesc.textContent = data.desc || 'High-retention reel produced by Abhiram.';
-    if (modalViewsBadge) modalViewsBadge.textContent = data.views ? `🔥 ${data.views} Views` : '🔥 Viral Content';
-    if (modalPlatformBadge) modalPlatformBadge.textContent = data.platform || 'Instagram & Facebook';
+    if (modalTitle) modalTitle.textContent = data.title || 'Instagram Reel – @_abi.ram_';
+    if (modalDesc) modalDesc.textContent = data.desc || 'Featured Instagram Reel from @_abi.ram_.';
+    if (modalReelIframe) modalReelIframe.src = data.embed || DEFAULT_REEL_EMBED;
+    if (modalReelLink) modalReelLink.href = data.url || DEFAULT_REEL_URL;
 
     reelModal.classList.add('is-open');
     reelModal.setAttribute('aria-hidden', 'false');
@@ -182,6 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reelModal.classList.remove('is-open');
     reelModal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (modalReelIframe) modalReelIframe.src = '';
   };
 
   // Attach modal trigger to buttons
@@ -192,9 +196,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const dataset = trigger.dataset;
       openModal({
         title: dataset.title,
-        platform: dataset.platform,
-        views: dataset.views,
-        desc: dataset.desc
+        desc: dataset.desc,
+        embed: dataset.embed,
+        url: dataset.url
       });
     });
   });
@@ -204,10 +208,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (heroPreviewBtn) {
     heroPreviewBtn.addEventListener('click', () => {
       openModal({
-        title: 'Abhiram Reel Showreel 2026',
-        platform: 'Instagram & Facebook',
-        views: '50M+ Total Views Driven',
-        desc: 'A compilation of viral short-form hooks, dynamic video cuts, kinetic captions, and high-converting brand sponsorships created by Abhiram.'
+        title: 'Instagram Reel – @_abi.ram_',
+        desc: 'Featured Instagram Reel from @_abi.ram_. Watch directly here or open it on Instagram.',
+        embed: DEFAULT_REEL_EMBED,
+        url: DEFAULT_REEL_URL
       });
     });
   }
