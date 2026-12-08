@@ -262,7 +262,186 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', handleScrollspy, { passive: true });
 
   // ==========================================================================
-  // 8. Contact Form Validation & Toast Notification
+  // 8. Customer Reviews Box (Star Rating, Submission & Local Persistence)
+  // ==========================================================================
+  const reviewForm = document.getElementById('review-form');
+  const reviewNameInput = document.getElementById('review-name');
+  const reviewHandleInput = document.getElementById('review-handle');
+  const reviewRatingInput = document.getElementById('review-rating');
+  const reviewExperienceInput = document.getElementById('review-experience');
+  const starBtns = document.querySelectorAll('#star-rating-input .star-btn');
+  const ratingValueText = document.getElementById('rating-value-text');
+  const reviewsList = document.getElementById('reviews-list');
+  const reviewsEmptyState = document.getElementById('reviews-empty-state');
+  const reviewsCountBadge = document.getElementById('reviews-count-badge');
+  const reviewToast = document.getElementById('review-toast');
+  const REVIEWS_STORAGE_KEY = 'abhiram-customer-reviews';
+
+  const setStarRating = (rating) => {
+    if (reviewRatingInput) reviewRatingInput.value = String(rating);
+    if (ratingValueText) ratingValueText.textContent = `${rating} / 5`;
+    starBtns.forEach((btn) => {
+      const btnRating = Number(btn.getAttribute('data-rating'));
+      btn.classList.toggle('active', btnRating <= rating);
+    });
+  };
+
+  starBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rating = Number(btn.getAttribute('data-rating')) || 5;
+      setStarRating(rating);
+    });
+  });
+
+  const loadStoredReviews = () => {
+    try {
+      const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const saveReviews = (reviews) => {
+    try {
+      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
+  const renderReviews = () => {
+    if (!reviewsList) return;
+    const reviews = loadStoredReviews();
+
+    if (reviewsCountBadge) {
+      reviewsCountBadge.textContent = `${reviews.length} ${reviews.length === 1 ? 'Review' : 'Reviews'}`;
+    }
+
+    // Clear existing rendered review cards while preserving empty state element
+    reviewsList.querySelectorAll('.review-card').forEach((card) => card.remove());
+
+    if (reviews.length === 0) {
+      if (reviewsEmptyState) reviewsEmptyState.style.display = 'flex';
+      return;
+    }
+
+    if (reviewsEmptyState) reviewsEmptyState.style.display = 'none';
+
+    reviews.forEach((review) => {
+      const card = document.createElement('article');
+      card.className = 'review-card';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'review-card-top';
+
+      const authorMeta = document.createElement('div');
+      authorMeta.className = 'review-author-meta';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'review-author-name';
+      nameEl.textContent = review.name;
+      authorMeta.appendChild(nameEl);
+
+      if (review.handle) {
+        const handleEl = document.createElement('div');
+        handleEl.className = 'review-author-handle';
+        handleEl.textContent = review.handle;
+        authorMeta.appendChild(handleEl);
+      }
+
+      const starsEl = document.createElement('div');
+      starsEl.className = 'review-stars';
+      const starCount = Math.min(5, Math.max(1, Number(review.rating) || 5));
+      starsEl.textContent = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+      starsEl.setAttribute('aria-label', `${starCount} out of 5 stars`);
+
+      topRow.appendChild(authorMeta);
+      topRow.appendChild(starsEl);
+
+      const textEl = document.createElement('p');
+      textEl.className = 'review-text';
+      textEl.textContent = review.experience;
+
+      const dateEl = document.createElement('span');
+      dateEl.className = 'review-date';
+      dateEl.textContent = review.date || '';
+
+      card.appendChild(topRow);
+      card.appendChild(textEl);
+      card.appendChild(dateEl);
+
+      reviewsList.appendChild(card);
+    });
+  };
+
+  renderReviews();
+
+  if (reviewForm) {
+    const toggleReviewError = (input, isValid) => {
+      const group = input ? input.closest('.form-group') : null;
+      if (!group) return;
+      group.classList.toggle('has-error', !isValid);
+    };
+
+    if (reviewNameInput) {
+      reviewNameInput.addEventListener('input', () => {
+        toggleReviewError(reviewNameInput, reviewNameInput.value.trim().length > 0);
+      });
+    }
+
+    if (reviewExperienceInput) {
+      reviewExperienceInput.addEventListener('input', () => {
+        toggleReviewError(reviewExperienceInput, reviewExperienceInput.value.trim().length >= 5);
+      });
+    }
+
+    reviewForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const nameVal = reviewNameInput ? reviewNameInput.value.trim() : '';
+      const handleVal = reviewHandleInput ? reviewHandleInput.value.trim() : '';
+      const ratingVal = reviewRatingInput ? Number(reviewRatingInput.value) || 5 : 5;
+      const expVal = reviewExperienceInput ? reviewExperienceInput.value.trim() : '';
+
+      const isNameValid = nameVal.length > 0;
+      const isExpValid = expVal.length >= 5;
+
+      toggleReviewError(reviewNameInput, isNameValid);
+      toggleReviewError(reviewExperienceInput, isExpValid);
+
+      if (!isNameValid || !isExpValid) return;
+
+      const reviews = loadStoredReviews();
+      reviews.unshift({
+        name: nameVal,
+        handle: handleVal,
+        rating: ratingVal,
+        experience: expVal,
+        date: new Date().toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        })
+      });
+      saveReviews(reviews);
+      renderReviews();
+
+      reviewForm.reset();
+      setStarRating(5);
+
+      if (reviewToast) {
+        reviewToast.classList.add('active');
+        setTimeout(() => {
+          reviewToast.classList.remove('active');
+        }, 5000);
+      }
+    });
+  }
+
+  // ==========================================================================
+  // 9. Contact Form Validation & Toast Notification
   // ==========================================================================
   const contactForm = document.getElementById('contact-form');
   const submitBtn = document.getElementById('submit-btn');
