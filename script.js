@@ -158,8 +158,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 6. Interactive Reel Preview Modal
   // ==========================================================================
-  const DEFAULT_REEL_EMBED = 'https://www.instagram.com/reel/Dgm6sSHSvV7/embed';
-  const DEFAULT_REEL_URL = 'https://www.instagram.com/reel/Dgm6sSHSvV7/?utm_source=ig_web_copy_link&jplx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==';
+  const DEFAULT_REEL_EMBED = 'https://www.instagram.com/reel/DakEu9aTf8p/embed';
+  const DEFAULT_REEL_URL = 'https://www.instagram.com/reel/DakEu9aTf8p/?utm_source=ig_web_copy_link&fqnt=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==';
 
   const reelModal = document.getElementById('reel-modal');
   const modalCloseBtn = document.getElementById('modal-close-btn');
@@ -436,96 +436,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
           reviewToast.classList.remove('active');
         }, 5000);
-      }
-    });
-  }
-
-  // ==========================================================================
-  // 9. Contact Form Validation & Toast Notification
-  // ==========================================================================
-  const contactForm = document.getElementById('contact-form');
-  const submitBtn = document.getElementById('submit-btn');
-  const formToast = document.getElementById('form-toast');
-
-  if (contactForm) {
-    const nameInput = document.getElementById('name');
-    const emailInput = document.getElementById('email');
-    const messageInput = document.getElementById('message');
-
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    const validateField = (input, isValid) => {
-      const group = input.closest('.form-group');
-      if (!group) return;
-      if (!isValid) {
-        group.classList.add('has-error');
-      } else {
-        group.classList.remove('has-error');
-      }
-    };
-
-    // Live validation
-    if (nameInput) {
-      nameInput.addEventListener('input', () => {
-        validateField(nameInput, nameInput.value.trim().length > 0);
-      });
-    }
-
-    if (emailInput) {
-      emailInput.addEventListener('input', () => {
-        validateField(emailInput, emailPattern.test(emailInput.value.trim()));
-      });
-    }
-
-    if (messageInput) {
-      messageInput.addEventListener('input', () => {
-        validateField(messageInput, messageInput.value.trim().length >= 10);
-      });
-    }
-
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const isNameValid = nameInput ? nameInput.value.trim().length > 0 : true;
-      const isEmailValid = emailInput ? emailPattern.test(emailInput.value.trim()) : true;
-      const isMessageValid = messageInput ? messageInput.value.trim().length >= 10 : true;
-
-      if (nameInput) validateField(nameInput, isNameValid);
-      if (emailInput) validateField(emailInput, isEmailValid);
-      if (messageInput) validateField(messageInput, isMessageValid);
-
-      if (!isNameValid || !isEmailValid || !isMessageValid) {
-        return;
-      }
-
-      // Simulate sending
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        const originalContent = submitBtn.innerHTML;
-        submitBtn.innerHTML = `
-          <span>Sending Request...</span>
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin-icon">
-            <line x1="12" y1="2" x2="12" y2="6"></line>
-            <line x1="12" y1="18" x2="12" y2="22"></line>
-            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-            <line x1="2" y1="12" x2="6" y2="12"></line>
-            <line x1="18" y1="12" x2="22" y2="12"></line>
-          </svg>
-        `;
-
-        setTimeout(() => {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalContent;
-          contactForm.reset();
-
-          if (formToast) {
-            formToast.classList.add('active');
-            setTimeout(() => {
-              formToast.classList.remove('active');
-            }, 6000);
-          }
-        }, 900);
       }
     });
   }
