@@ -262,8 +262,27 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', handleScrollspy, { passive: true });
 
   // ==========================================================================
-  // 8. Customer Reviews Box (Star Rating, Submission & Local Persistence)
+  // 8. Google Form Submission Helper & Customer Reviews Box
   // ==========================================================================
+  const GOOGLE_FORM_ACTION =
+    'https://docs.google.com/forms/d/e/1FAIpQLSfNfF3uu3kvNlxRQKyYdOEHq6kXIxovkRbspHTiAsWk9F0Ncg/formResponse';
+
+  const submitToGoogleForm = async ({ name, instagram, experience }) => {
+    const params = new URLSearchParams();
+    params.append('entry.1391343104', name);
+    params.append('entry.1733486827', instagram || '');
+    params.append('entry.681748479', experience);
+    params.append('fvv', '1');
+    params.append('pageHistory', '0');
+    params.append('fbzx', '6691974668281546206');
+
+    await fetch(GOOGLE_FORM_ACTION, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: params
+    });
+  };
+
   const reviewForm = document.getElementById('review-form');
   const reviewNameInput = document.getElementById('review-name');
   const reviewHandleInput = document.getElementById('review-handle');
@@ -428,6 +447,14 @@ document.addEventListener('DOMContentLoaded', () => {
       saveReviews(reviews);
       renderReviews();
 
+      submitToGoogleForm({
+        name: nameVal,
+        instagram: handleVal,
+        experience: `[${ratingVal}/5 Stars] ${expVal}`
+      }).catch(() => {
+        // Local review is already rendered if offline
+      });
+
       reviewForm.reset();
       setStarRating(5);
 
@@ -441,7 +468,92 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 9. Dynamic Year & Back To Top
+  // 9. Contact Us Form (Linked to Google Form)
+  // ==========================================================================
+  const googleContactForm = document.getElementById('google-contact-form');
+  const contactNameInput = document.getElementById('contact-name');
+  const contactInstagramInput = document.getElementById('contact-instagram');
+  const contactExperienceInput = document.getElementById('contact-experience');
+  const googleContactSubmit = document.getElementById('google-contact-submit');
+  const contactFormToast = document.getElementById('contact-form-toast');
+
+  if (googleContactForm) {
+    const toggleContactError = (input, isValid) => {
+      const group = input ? input.closest('.form-group') : null;
+      if (!group) return;
+      group.classList.toggle('has-error', !isValid);
+    };
+
+    if (contactNameInput) {
+      contactNameInput.addEventListener('input', () => {
+        toggleContactError(contactNameInput, contactNameInput.value.trim().length > 0);
+      });
+    }
+
+    if (contactInstagramInput) {
+      contactInstagramInput.addEventListener('input', () => {
+        toggleContactError(contactInstagramInput, contactInstagramInput.value.trim().length > 0);
+      });
+    }
+
+    if (contactExperienceInput) {
+      contactExperienceInput.addEventListener('input', () => {
+        toggleContactError(contactExperienceInput, contactExperienceInput.value.trim().length >= 5);
+      });
+    }
+
+    googleContactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const nameVal = contactNameInput ? contactNameInput.value.trim() : '';
+      const instaVal = contactInstagramInput ? contactInstagramInput.value.trim() : '';
+      const expVal = contactExperienceInput ? contactExperienceInput.value.trim() : '';
+
+      const isNameValid = nameVal.length > 0;
+      const isInstaValid = instaVal.length > 0;
+      const isExpValid = expVal.length >= 5;
+
+      toggleContactError(contactNameInput, isNameValid);
+      toggleContactError(contactInstagramInput, isInstaValid);
+      toggleContactError(contactExperienceInput, isExpValid);
+
+      if (!isNameValid || !isInstaValid || !isExpValid) return;
+
+      const originalBtnHTML = googleContactSubmit ? googleContactSubmit.innerHTML : '';
+      if (googleContactSubmit) {
+        googleContactSubmit.disabled = true;
+        googleContactSubmit.innerHTML = '<span>Submitting...</span>';
+      }
+
+      try {
+        await submitToGoogleForm({
+          name: nameVal,
+          instagram: instaVal,
+          experience: expVal
+        });
+
+        googleContactForm.reset();
+
+        if (contactFormToast) {
+          contactFormToast.classList.add('active');
+          setTimeout(() => {
+            contactFormToast.classList.remove('active');
+          }, 6000);
+        }
+      } catch {
+        // Fallback: open prefilled/live Google Form if network request is blocked
+        googleContactForm.submit();
+      } finally {
+        if (googleContactSubmit) {
+          googleContactSubmit.disabled = false;
+          googleContactSubmit.innerHTML = originalBtnHTML;
+        }
+      }
+    });
+  }
+
+  // ==========================================================================
+  // 10. Dynamic Year & Back To Top
   // ==========================================================================
   const yearElem = document.getElementById('year');
   if (yearElem) {

@@ -1477,6 +1477,12 @@ input, textarea, select {
   box-shadow: 0 8px 25px rgba(37, 211, 102, 0.45);
 }
 
+.google-form-direct-link {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr 1.25fr;
